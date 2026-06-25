@@ -50,7 +50,7 @@ class AppModel {
     model.onMeetingStarted = { [weak self] syncUp in
       guard let self else { return }
       withDependencies(from: self) {
-        path.append(.record(RecordMeetingModel(syncUp: syncUp)))
+        self.path.append(.record(RecordMeetingModel(syncUp: syncUp)))
       }
     }
   }
