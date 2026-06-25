@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+APP_ID = "app.a0.simplenote"
+TEAM_ID = "3JSX73N27M"
+
+def asc_key
+  j = JSON.parse(`bao kv get -field=api_key_json #{ENV['A0_BAO_KV_PATH_PREFIX']}credentials/app-store-connect/#{TEAM_ID}`)
+  app_store_connect_api_key(
+    key_id: j['key_id'],
+    issuer_id: j['issuer_id'],
+    key_content: j['key'],
+    is_key_content_base64: false,
+    in_house: false,
+    duration: 1200
+  )
+end
+
+lane :download_metadata do
+  download_metadata(
+    api_key: asc_key,
+    app_identifier: APP_ID,
+    metadata_path: "fastlane/metadata",
+    team_id: TEAM_ID
+  )
+end
+
+lane :asc_token do
+  asc_key
+  require 'spaceship'
+  puts Spaceship::ConnectAPI.token.text
+end
