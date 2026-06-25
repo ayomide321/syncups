@@ -1,0 +1,1 @@
+This app does not require a login. All features are accessible without an account.
