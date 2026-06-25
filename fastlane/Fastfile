@@ -1,0 +1,62 @@
+require 'json'
+
+def asc_key_json
+  `bao kv get -field=api_key_json #{ENV['A0_BAO_KV_PATH_PREFIX']}credentials/app-store-connect/#{ENV['TEAM_ID']}`
+end
+
+def parse_key
+  @key_data ||= JSON.parse(asc_key_json)
+  @key_data
+end
+
+def make_api_key
+  j = parse_key
+  app_store_connect_api_key(
+    key_id: j['key_id'],
+    issuer_id: j['issuer_id'],
+    key_content: j['key'],
+    is_key_content_base64: false,
+    in_house: j['in_house']
+  )
+end
+
+lane :download_meta do
+  api_key = make_api_key
+  deliver(
+    download_metadata: true,
+    app_identifier: "app.a0.coffeemakerpro",
+    api_key: api_key,
+    force: true,
+    skip_binary_upload: true,
+    skip_screenshots: true,
+    metadata_path: "./fastlane/metadata"
+  )
+end
+
+lane :asc_token do
+  make_api_key
+  require 'spaceship'
+  puts Spaceship::ConnectAPI.token.text
+end
+
+lane :precheck_meta do
+  api_key = make_api_key
+  precheck(
+    app_identifier: "app.a0.coffeemakerpro",
+    api_key: api_key,
+    metadata_path: "./fastlane/metadata"
+  )
+end
+
+lane :upload_meta do
+  api_key = make_api_key
+  deliver(
+    app_identifier: "app.a0.coffeemakerpro",
+    api_key: api_key,
+    force: true,
+    skip_binary_upload: true,
+    skip_screenshots: true,
+    metadata_path: "./fastlane/metadata",
+    submit_for_review: false
+  )
+end
